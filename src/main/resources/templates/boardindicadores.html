@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Solicitudes</title>
+  
+
+
+<style>
+:root {
+  --verde-militar: #4b5320;
+  --verde-oliva: #556b2f;
+  --beige: #d6cfb2;
+  --gris-suave: #f5f5f0;
+  --gris-borde: #dee2e6;
+}
+
+/* Base */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--gris-suave);
+  margin: 0;
+}
+
+header {
+  background: var(--verde-militar);
+  color: white;
+  padding: 14px 28px;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0,0,0,.25);
+}
+
+/* Layout */
+.container {
+  padding: 24px;
+}
+
+/* Cards KPI */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 3px 8px rgba(0,0,0,.08);
+  text-align: center;
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--verde-militar);
+}
+
+/* Filtros */
+.filters select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--gris-borde);
+  margin-right: 10px;
+}
+
+/* Grids gráficas */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Canvas */
+canvas {
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.1);
+}
+
+/* Tablas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+th {
+  background: var(--verde-militar);
+  color: white;
+  padding: 10px;
+}
+
+td {
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+  background: #f3f4ed;
+}
+</style>
+
+ <script src="https://cdn.tailwindcss.com"></script>
+  <script th:src ="@{/js/chart.js}"></script>
+ <link
+  th:href="@{/css/bootstrap.min.css}"
+  rel="stylesheet">
+  <link
+  th:href="@{/css/bootstrap-icons.css}"
+  rel="stylesheet">
+ <!-- jQuery -->
+  <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+
+<script th:src="@{/js/jquery-3.6.0.min.js}"></script>
+<!-- Select2 -->
+<link th:href="@{/css/select2.min.css}" rel="stylesheet" />
+<script th:src="@{/js/select2.min.js}"></script>
+       <!-- DataTables -->
+	<link rel="stylesheet" th:href="@{/css/jquery.dataTables.min.css}">
+	<script th:src="@{/js/jquery.dataTables.min.js}"></script>
+<!-- Chart.js -->
+
+<!-- TU JS -->
+
+</head>
+<body>
+ <!-- Header -->
+<header class="flex justify-between items-center p-6 bg-[var(--verde-militar)] text-white shadow-lg">
+
+  <!-- IZQUIERDA -->
+  <div class="flex items-center gap-3">
+
+    <!-- Botón sidebar -->
+    <button id="openSidebar"
+            class="p-2 rounded hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-8 w-8 text-[var(--beige)]"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 7h18M3 12h18M3 17h18" />
+      </svg>
+    </button>
+
+    <h1 class="text-2xl font-bold tracking-wide">
+      Panel de Bonos Pensionales
+    </h1>
+
+  </div>
+
+  <!-- DERECHA -->
+  <div class="flex gap-3 items-center">
+
+
+
+    <!-- Notificaciones -->
+    <button id="btnNotificaciones"
+      class="relative p-2 rounded-full hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-7 w-7"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-9.33-5M13 21h-2a2 2 0 002-2h0a2 2 0 002 2z" />
+      </svg>
+
+      <span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full px-1 font-bold">
+        3
+      </span>
+    </button>
+
+  </div>
+</header>
+<!-- Overlay -->
+<div id="sidebarOverlay"
+     class="fixed inset-0 bg-black/40 z-40 hidden"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+       class="fixed top-0 left-0 h-full w-72 bg-[var(--verde-militar)] text-white
+              transform -translate-x-full transition-transform duration-300
+              z-50 shadow-2xl flex flex-col">
+
+  <!-- Encabezado -->
+  <div class="flex items-center justify-between p-5 border-b border-white/20">
+    <h2 class="font-bold text-lg">Menú</h2>
+
+    <button id="closeSidebar"
+            class="text-xl hover:text-red-300">
+      ✕
+    </button>
+  </div>
+
+  <!-- Navegación -->
+  <nav class="flex-1 p-4 space-y-2">
+
+    <a th:href="@{/home}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      🏠 Dashboard
+    </a>
+
+    <a th:href="@{/boardperfil}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      👤 Perfil
+    </a>
+
+    <a th:href="@{/boardconfiguracion}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      ⚙️ Configuración
+    </a>
+
+    <hr class="border-white/20 my-3">
+
+    <!-- Usuario -->
+    <div class="px-4 py-2 text-sm opacity-80">
+      Sesión iniciada como:
+      <strong th:text="${usuario}"></strong>
+    </div>
+
+    <!-- Logout -->
+    <button
+      data-bs-toggle="modal"
+      data-bs-target="#logoutModal"
+      class="w-full text-left px-4 py-2 rounded bg-red-500 hover:bg-red-600 transition">
+      🚪 Cerrar sesión
+    </button>
+
+  </nav>
+</aside>
+<!-- Modal Logout -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+
+      <div class="modal-header bg-[var(--verde-militar)] text-white">
+        <h5 class="modal-title">Cerrar sesión</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        ¿Seguro que deseas cerrar sesión?
+      </div>
+
+      <div class="modal-footer justify-center gap-2">
+
+        <button type="button"
+                class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+        <!-- Logout -->
+        <form th:action="@{/logout}" method="post">
+          <button type="submit"
+            class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600">
+            Sí, salir
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div class="container">
+
+
+    <!-- PANEL DE FILTROS -->
+<!-- PANEL DE FILTROS -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h6 class="text-uppercase text-muted mb-3">
+            <i class="bi bi-sliders"></i>
+            Filtros
+        </h6>
+
+        <div class="row g-3">
+
+            <!-- Fecha inicio -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-calendar-event"></i> Fecha inicio
+                </label>
+                <input type="date" id="fechaInicio" class="form-control">
+            </div>
+
+            <!-- Fecha fin -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-calendar-check"></i> Fecha fin
+                </label>
+                <input type="date" id="fechaFin" class="form-control">
+            </div>
+
+            <!-- Agrupar -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-diagram-3"></i> Agrupar por
+                </label>
+                <select id="tipoFiltro" class="form-select">
+                    <option value="USUARIO">Usuario</option>
+                    <option value="PRESTACION">Prestación</option>
+                    <option value="AFP">AFP</option>
+                </select>
+            </div>
+
+            <!-- Tipo gráfica -->
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">
+                    <i class="bi bi-bar-chart"></i> Tipo gráfica
+                </label>
+                <select id="tipoGrafica" class="form-select">
+                    <option value="bar">Barras</option>
+                    <option value="line">Línea</option>
+                    <option value="pie">Pastel</option>
+                </select>
+            </div>
+
+            <!-- Botón -->
+            <div class="col-md-3">
+                <button id="btnFiltrar" class="btn btn-primary mt-2">
+                    <i class="bi bi-funnel"></i>
+                    Filtrar
+                </button>
+            </div>
+			<div class="col-md-12">
+				<canvas id="chartSolicitudes" height="120"></canvas>
+			</div>
+			
+        </div>
+    </div>
+</div>
+
+
+<!-- MODAL DETALLE -->
+<div class="modal fade" id="modalDetalleSolicitudes" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header bg-light">
+                <h5 class="modal-title">
+                    <i class="bi bi-list-check"></i>
+                    Detalle de solicitudes
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Documento</th>
+                                <th>Persona</th>
+                                <th>Usuario</th>
+                                <th>Prestación</th>
+                                <th>AFP</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>QUNYE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detalleSolicitudesBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="card shadow-sm mb-4">
+<div class="card-body">
+
+    <!-- ================= FILTROS ================= -->
+
+    <div class="row g-3">
+
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Fecha inicio</label>
+            <input type="date" id="filtroFechaInicio" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Fecha fin</label>
+            <input type="date" id="filtroFechaFin" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Agrupar por</label>
+            <select id="filtroTipo" class="form-select">
+                <option value="USUARIO">Usuario</option>
+                <option value="PRESTACION">Prestación</option>
+                <option value="AFP">AFP</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Tipo gráfica</label>
+            <select id="graficaTipo" class="form-select">
+                <option value="bar">Barras</option>
+                <option value="line">Línea</option>
+                <option value="pie">Pastel</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <button id="btnDashboardFiltrar"
+                    class="btn btn-primary mt-2 w-100">
+                Filtrar
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- ================= TARJETAS ================= -->
+
+    <div class="cards mt-4">
+        <div class="card"><h2 id="cardRadicadas">0</h2><span>Radicadas</span></div>
+        <div class="card"><h2 id="cardAsignadas">0</h2><span>Asignadas</span></div>
+        <div class="card"><h2 id="cardTramite">0</h2><span>En Trámite</span></div>
+        <div class="card"><h2 id="cardResueltas">0</h2><span>Resueltas</span></div>
+        <div class="card"><h2 id="cardAnuladas">0</h2><span>Anuladas</span></div>
+    </div>
+
+
+    <!-- ================= GRAFICA ================= -->
+
+    <div style="position:relative;height:350px;">
+	    <canvas id="dashboardChart"></canvas>
+	</div>
+
+
+
+    <!-- ================= TABLA ================= -->
+
+    <table class="table table-sm mt-3">
+        <thead>
+            <tr>
+                <th>Etiqueta</th>
+                <th>Radicadas</th>
+                <th>En trámite</th>
+                <th>Resueltas</th>
+                <th>Anuladas</th>
+            </tr>
+        </thead>
+        <tbody id="tablaDashboard"></tbody>
+    </table>
+
+</div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <!-- ================= FILTROS ECONÓMICOS ================= -->
+        <div class="row g-3 mb-3">
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Fecha inicio</label>
+                <input type="date" id="ecoFechaInicio" class="form-control">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Fecha fin</label>
+                <input type="date" id="ecoFechaFin" class="form-control">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Agrupar por</label>
+                <select id="ecoFiltroTipo" class="form-select">
+                    <option value="USUARIO">Usuario</option>
+                    <option value="PRESTACION">Prestación</option>
+                    <option value="AFP">AFP</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Tipo gráfica</label>
+                <select id="ecoGraficaTipo" class="form-select">
+                    <option value="bar">Barras</option>
+                    <option value="line">Línea</option>
+                    <option value="pie">Pastel</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button id="btnEcoFiltrar"
+                        class="btn btn-primary mt-2 w-100">
+                    Filtrar
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ================= CARDS ================= -->
+        <div class="cards">
+            <div class="card">
+                <h2 id="ecoTotalActualizacion">$0</h2>
+                <span>Total Actualización</span>
+            </div>
+            <div class="card">
+                <h2 id="ecoTotalCapitalizacion">$0</h2>
+                <span>Total Capitalización</span>
+            </div>
+            <div class="card">
+                <h2 id="ecoPromedio">$0</h2>
+                <span>Promedio por Solicitud</span>
+            </div>
+            <div class="card">
+                <h2 id="ecoConValor">0</h2>
+                <span>Solicitudes con Valor</span>
+            </div>
+        </div>
+
+        <!-- ================= GRÁFICAS ================= -->
+        <div class="grid">
+
+            <div style="position:relative;height:320px;">
+                <canvas id="ecoImpactoChart"></canvas>
+            </div>
+
+            <div style="position:relative;height:320px;">
+                <canvas id="ecoBacklogChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+    <!-- KPIs -->
+  
+  <aside id="panelNotificaciones"
+    class="fixed top-0 right-0 w-80 h-full bg-white shadow-lg transform translate-x-full transition-transform duration-300 border-l-4 border-[var(--verde-militar)]">
+    <div class="p-4 border-b flex justify-between items-center bg-[var(--verde-militar)] text-white">
+      <h3 class="text-lg font-semibold">Notificaciones</h3>
+      <button id="cerrarNotificaciones" class="text-[var(--beige)] hover:text-white text-xl">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-[var(--verde-militar)]">
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">📢 Nueva solicitud registrada</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">✅ Solicitud aprobada: #234</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">⚠️ Bono pendiente por revisión</div>
+    </div>
+  </aside>
+
+<script th:src ="@{/js/notification.js}"></script>
+<script th:src ="@{/js/cookies.js}"></script>
+<script th:src ="@{/js/secciongrafos1.js}"></script>
+<script th:src ="@{/js/secciongrafos2.js}"></script>
+<script th:src ="@{/js/secciongrafos3.js}"></script>
+
+<script>
+
+
+</script>
+
+</body>
+</html>
+
+
+

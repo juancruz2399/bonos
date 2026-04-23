@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Proyección</title>
+  
+  <style>
+	  table input {
+	    width: 100%;
+	    border: none;
+	    padding: 4px;
+	    outline: none;
+	  }
+	
+	  table input:focus {
+	    background-color: #eef;
+	  }
+	
+	  table td {
+	    padding: 0 !important;
+	  }
+    :root {
+      --verde-militar: #4b5320;
+      --beige: #d6cfb2;
+      --gris-suave: #f5f5f0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--gris-suave);
+      margin: 0;
+    }
+
+    header {
+      background-color: var(--verde-militar);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icono {
+      font-size: 1.5rem;
+    }
+
+    .notificaciones {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .notificaciones .contador {
+      position: absolute;
+      top: -5px;
+      right: -10px;
+      background: #e63946;
+      color: white;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      padding: 2px 6px;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    .paneles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 500px;
+      transition: 0.3s;
+    }
+
+    .panel-header {
+      background: var(--verde-militar);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .panel-body {
+      display: none;
+      padding: 15px;
+    }
+
+    .panel-body.active {
+      display: block;
+    }
+
+    .panel-body input, .panel-body select {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      background-color: var(--verde-militar);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #39491b;
+    }
+
+    .resumen {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    table {
+      width: 100%;
+      background: white;
+      border-radius: 10px;
+      border-collapse: collapse;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--verde-militar);
+      color: white;
+    }
+/* 🎨 Paleta base */
+  :root {
+    --verde-militar: #4b5320;
+    --verde-oliva: #556b2f;
+    --gris-claro: #f8f9fa;
+    --gris-borde: #dee2e6;
+    --hover-fila: #f3f4ed;
+  }
+
+  /* === Contenedor responsivo de tablas === */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 0.5rem;
+  }
+
+  /* === Estilo general de todas las tablas === */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  table thead {
+    background-color: var(--verde-militar);
+    color: white;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  table thead th {
+    padding: 0.75rem;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  table tbody tr {
+    background-color: var(--gris-claro);
+    transition: background-color 0.2s ease;
+  }
+
+  table tbody tr:nth-child(even) {
+    background-color: #f1f3f1;
+  }
+
+  table tbody tr:hover {
+    background-color: var(--hover-fila);
+  }
+
+  table td {
+    padding: 0.5rem;
+    vertical-align: middle;
+    text-align: center;
+    border-top: 1px solid var(--gris-borde);
+    white-space: nowrap;
+  }
+
+  /* === Inputs y selects dentro de tablas === */
+  table input[type="text"],
+  table input[type="number"],
+  table input[type="date"],
+  table select {
+    width: 100%;
+    border: 1px solid var(--gris-borde);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+  }
+
+  table input:focus,
+  table select:focus {
+    border-color: var(--verde-oliva);
+    box-shadow: 0 0 4px var(--verde-oliva);
+    outline: none;
+  }
+
+  /* === Botones dentro de tablas === */
+  table button {
+    font-size: 0.85rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  /* === Responsivo: pantallas medianas === */
+  @media (max-width: 992px) {
+    table {
+      font-size: 0.8rem;
+    }
+    table th, table td {
+      padding: 0.4rem;
+    }
+  }
+
+  /* === Responsivo: pantallas pequeñas (móvil) === */
+  @media (max-width: 768px) {
+    .table-responsive {
+      padding: 0.25rem;
+      border-radius: 8px;
+    }
+    table {
+      min-width: 900px; /* permite scroll horizontal sin romper */
+    }
+  }
+
+  /* === Celdas inválidas (validación) === */
+  .celda-invalida {
+    border: 2px solid #dc3545 !important;
+    background-color: #fff0f0 !important;
+  }
+  .toast-notificacion {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background-color: white;
+  border-left: 5px solid var(--verde-militar);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: #333;
+  animation: aparecer 0.3s ease;
+  z-index: 9999;
+}
+
+.toast-notificacion.success { border-color: #28a745; }
+.toast-notificacion.error { border-color: #dc3545; }
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sugerencias li:hover {
+  background-color: #e9ecef;
+  cursor: pointer;
+}
+
+  </style>
+<script src="https://cdn.tailwindcss.com"></script>
+
+  <script th:src ="@{/js/chart.js}"></script>
+
+ <link
+  th:href="@{/css/bootstrap.min.css}"
+  rel="stylesheet">
+
+  <!-- jQuery -->
+  <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+
+<script th:src="@{/js/jquery-3.6.0.min.js}"></script>
+<!-- Select2 -->
+<link th:href="@{/css/select2.min.css}" rel="stylesheet" />
+<script th:src="@{/js/select2.min.js}"></script>
+       <!-- DataTables -->
+	<link rel="stylesheet" th:href="@{/css/jquery.dataTables.min.css}">
+	<script th:src="@{/js/jquery.dataTables.min.js}"></script>
+<!-- Chart.js -->
+
+
+</head>
+<body class="bg-[#f4f5f0] min-h-screen font-sans">
+
+  <!-- Header -->
+<header class="flex justify-between items-center p-6 bg-[var(--verde-militar)] text-white shadow-lg">
+
+  <!-- IZQUIERDA -->
+  <div class="flex items-center gap-3">
+
+    <!-- Botón sidebar -->
+    <button id="openSidebar"
+            class="p-2 rounded hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-8 w-8 text-[var(--beige)]"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 7h18M3 12h18M3 17h18" />
+      </svg>
+    </button>
+
+    <h1 class="text-2xl font-bold tracking-wide">
+      Panel de Bonos Pensionales
+    </h1>
+
+  </div>
+
+  <!-- DERECHA -->
+  <div class="flex gap-3 items-center">
+
+
+
+    <!-- Notificaciones -->
+    <button id="btnNotificaciones"
+      class="relative p-2 rounded-full hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-7 w-7"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-9.33-5M13 21h-2a2 2 0 002-2h0a2 2 0 002 2z" />
+      </svg>
+
+      <span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full px-1 font-bold">
+        3
+      </span>
+    </button>
+
+  </div>
+</header>
+<!-- Overlay -->
+<div id="sidebarOverlay"
+     class="fixed inset-0 bg-black/40 z-40 hidden"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+       class="fixed top-0 left-0 h-full w-72 bg-[var(--verde-militar)] text-white
+              transform -translate-x-full transition-transform duration-300
+              z-50 shadow-2xl flex flex-col">
+
+  <!-- Encabezado -->
+  <div class="flex items-center justify-between p-5 border-b border-white/20">
+    <h2 class="font-bold text-lg">Menú</h2>
+
+    <button id="closeSidebar"
+            class="text-xl hover:text-red-300">
+      ✕
+    </button>
+  </div>
+
+  <!-- Navegación -->
+  <nav class="flex-1 p-4 space-y-2">
+
+    <a th:href="@{/home}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      🏠 Dashboard
+    </a>
+
+    <a th:href="@{/boardperfil}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      👤 Perfil
+    </a>
+
+    <a th:href="@{/boardconfiguracion}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      ⚙️ Configuración
+    </a>
+
+    <hr class="border-white/20 my-3">
+
+    <!-- Usuario -->
+    <div class="px-4 py-2 text-sm opacity-80">
+      Sesión iniciada como:
+      <strong th:text="${usuario}"></strong>
+    </div>
+
+    <!-- Logout -->
+    <button
+      data-bs-toggle="modal"
+      data-bs-target="#logoutModal"
+      class="w-full text-left px-4 py-2 rounded bg-red-500 hover:bg-red-600 transition">
+      🚪 Cerrar sesión
+    </button>
+
+  </nav>
+</aside>
+<!-- Modal Logout -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+
+      <div class="modal-header bg-[var(--verde-militar)] text-white">
+        <h5 class="modal-title">Cerrar sesión</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        ¿Seguro que deseas cerrar sesión?
+      </div>
+
+      <div class="modal-footer justify-center gap-2">
+
+        <button type="button"
+                class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+        <!-- Logout -->
+        <form th:action="@{/logout}" method="post">
+          <button type="submit"
+            class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600">
+            Sí, salir
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <main class="p-6 space-y-8">
+	<!-- CONTENEDOR PRINCIPAL -->
+<section id="proyeccionSection" class="space-y-6">
+
+  <!-- ENCABEZADO -->
+  <div class="flex justify-between items-center">
+    <h2 class="text-2xl font-bold text-[var(--verde-militar)]">Gestión de pagos</h2>
+	<button>
+		
+	</button>
+    
+  </div>
+
+<!-- CONTENEDOR PRINCIPAL -->
+<div class="w-full p-4 space-y-6">
+
+    <!-- ==============================
+         TABLA DE PROYECCIONES
+    =============================== -->
+    <!-- TABS -->
+    <div class="flex space-x-2 mb-4">
+        <button id="tabProyecciones" class="px-4 py-2 bg-[var(--verde-militar)] text-white rounded" onclick="mostrarTab('proyecciones')">Proyecciones</button>
+        <button id="tabPagos" class="px-4 py-2 bg-gray-300 rounded" onclick="mostrarTab('pagos')">Pagos Ejecutados</button>
+    </div>
+    <!-- CONTENEDOR DE PROYECCIONES -->
+    <div id="contenedorProyecciones">
+        <div class="overflow-x-auto bg-white shadow rounded-lg">
+            <table class="min-w-full text-sm text-[var(--verde-militar)]">
+                <thead class="bg-[var(--beige)]/40">
+                    <tr>
+                        <th class="px-4 py-2">Cédula</th>
+                        <th class="px-4 py-2">Nombre</th>
+                        <th class="px-4 py-2">Número Resolución</th>
+                        <th class="px-4 py-2">Fecha Resolución</th>
+                        <th class="px-4 py-2">Valor Resolución</th>
+                        <th class="px-4 py-2">Estado proyección</th>
+						<th class="px-4 py-2">Estado solicitud</th>   <!-- nuevo badge -->
+						<th class="px-4 py-2">Cambiar estado final</th> <!-- nuevo select -->
+						<th class="px-4 py-2">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProyecciones"></tbody>
+            </table>
+        </div>
+        <!-- Modal -->
+		<div id="modalPago" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+		    <div class="bg-white rounded-lg p-6 w-96 relative">
+		        <h2 class="text-xl font-bold mb-4">Registrar Pago</h2>
+		        
+		        <input type="date" id="modalFechaPago" class="border rounded px-2 py-1 mb-2 w-full" />
+		        <input type="text" id="modalMedioPago" placeholder="Medio de pago" class="border rounded px-2 py-1 mb-2 w-full" />
+		        <input type="number" id="modalVigencia" placeholder="Vigencia" class="border rounded px-2 py-1 mb-2 w-full" />
+		        <input type="number" id="modalValorPagado" placeholder="Valor pagado" class="border rounded px-2 py-1 mb-4 w-full" />
+		
+		        <div class="flex justify-between">
+		            <button onclick="cerrarModal()" class="px-3 py-1 rounded bg-gray-300">Cancelar</button>
+		            <button onclick="guardarPagoModal()" class="px-3 py-1 rounded bg-[var(--verde-militar)] text-white">Guardar</button>
+		        </div>
+		    </div>
+		</div>
+    </div>
+
+    <!-- CONTENEDOR DE PAGOS -->
+    <div id="contenedorPagos" class="hidden">
+        <div class="overflow-x-auto bg-white shadow rounded-lg">
+            <table class="min-w-full text-sm text-[var(--verde-militar)]">
+                <thead class="bg-[var(--beige)]/40">
+                    <tr>
+                        <th class="px-4 py-2">Cédula</th>
+                        <th class="px-4 py-2">Nombre</th>
+                        <th class="px-4 py-2">Número Resolución</th>
+                        <th class="px-4 py-2">Fecha Pago</th>
+                        <th class="px-4 py-2">Valor Pagado</th>
+                        <th class="px-4 py-2">Intereses</th>
+                        <th class="px-4 py-2">Medio Pago</th>
+                        <th class="px-4 py-2">Vigencia</th>
+                        <th class="px-4 py-2">Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPagosEjecutados"></tbody>
+            </table>
+        </div>
+    </div>
+ 
+
+
+ 
+
+</div>
+
+</section>
+
+
+  </main>
+
+  <!-- Panel de notificaciones -->
+  <aside id="panelNotificaciones"
+    class="fixed top-0 right-0 w-80 h-full bg-white shadow-lg transform translate-x-full transition-transform duration-300 border-l-4 border-[var(--verde-militar)]">
+    <div class="p-4 border-b flex justify-between items-center bg-[var(--verde-militar)] text-white">
+      <h3 class="text-lg font-semibold">Notificaciones</h3>
+      <button id="cerrarNotificaciones" class="text-[var(--beige)] hover:text-white text-xl">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-[var(--verde-militar)]">
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">📢 Nueva solicitud registrada</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">✅ Solicitud aprobada: #234</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">⚠️ Bono pendiente por revisión</div>
+    </div>
+  </aside>
+ <script th:src ="@{/js/notification.js}"></script>
+ <script th:src ="@{/js/contproyecciones.js}"></script>
+ <script th:src ="@{/js/contpagosejecutados.js}"></script>
+<script th:src ="@{/js/cookies.js}"></script>
+
+</body>
+</html>

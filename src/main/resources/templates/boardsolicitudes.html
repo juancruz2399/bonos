@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Bonos Pensionales - Solicitudes</title>
+
+  <!-- Tailwind -->
+ <script src="https://cdn.tailwindcss.com"></script>
+  <script th:src ="@{/js/chart.js}"></script>
+<link
+  th:href="@{/css/bootstrap.min.css}"
+  rel="stylesheet">
+
+  <!-- jQuery -->
+  <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+
+<script th:src="@{/js/jquery-3.6.0.min.js}"></script>
+
+
+<link th:href="@{/css/select2.min.css}" rel="stylesheet" />
+<script th:src="@{/js/select2.min.js}"></script>
+       <!-- DataTables -->
+<link rel="stylesheet" th:href="@{/css/jquery.dataTables.min.css}">
+	<script th:src="@{/js/jquery.dataTables.min.js}"></script>
+<!-- Chart.js -->
+  <style>
+    :root {
+      --verde-militar: #4b5320;
+      --beige: #d6cfb2;
+      --gris-suave: #f5f5f0;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--gris-suave);
+    }
+    th {
+      background-color: var(--verde-militar);
+      color: white;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td, th {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body class="bg-[#f4f5f0] min-h-screen font-sans">
+
+ <!-- Header -->
+<header class="flex justify-between items-center p-6 bg-[var(--verde-militar)] text-white shadow-lg">
+
+  <!-- IZQUIERDA -->
+  <div class="flex items-center gap-3">
+
+    <!-- Botón sidebar -->
+    <button id="openSidebar"
+            class="p-2 rounded hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-8 w-8 text-[var(--beige)]"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 7h18M3 12h18M3 17h18" />
+      </svg>
+    </button>
+
+    <h1 class="text-2xl font-bold tracking-wide">
+      Panel de Bonos Pensionales
+    </h1>
+
+  </div>
+
+  <!-- DERECHA -->
+  <div class="flex gap-3 items-center">
+
+
+
+    <!-- Notificaciones -->
+    <button id="btnNotificaciones"
+      class="relative p-2 rounded-full hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-7 w-7"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-9.33-5M13 21h-2a2 2 0 002-2h0a2 2 0 002 2z" />
+      </svg>
+
+      <span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full px-1 font-bold">
+        3
+      </span>
+    </button>
+
+  </div>
+</header>
+<!-- Overlay -->
+<div id="sidebarOverlay"
+     class="fixed inset-0 bg-black/40 z-40 hidden"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+       class="fixed top-0 left-0 h-full w-72 bg-[var(--verde-militar)] text-white
+              transform -translate-x-full transition-transform duration-300
+              z-50 shadow-2xl flex flex-col">
+
+  <!-- Encabezado -->
+  <div class="flex items-center justify-between p-5 border-b border-white/20">
+    <h2 class="font-bold text-lg">Menú</h2>
+
+    <button id="closeSidebar"
+            class="text-xl hover:text-red-300">
+      ✕
+    </button>
+  </div>
+
+  <!-- Navegación -->
+  <nav class="flex-1 p-4 space-y-2">
+
+    <a th:href="@{/home}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      🏠 Dashboard
+    </a>
+
+    <a th:href="@{/boardperfil}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      👤 Perfil
+    </a>
+
+    <a th:href="@{/boardconfiguracion}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      ⚙️ Configuración
+    </a>
+
+    <hr class="border-white/20 my-3">
+
+    <!-- Usuario -->
+    <div class="px-4 py-2 text-sm opacity-80">
+      Sesión iniciada como:
+      <strong th:text="${usuario}"></strong>
+    </div>
+
+    <!-- Logout -->
+    <button
+      data-bs-toggle="modal"
+      data-bs-target="#logoutModal"
+      class="w-full text-left px-4 py-2 rounded bg-red-500 hover:bg-red-600 transition">
+      🚪 Cerrar sesión
+    </button>
+
+  </nav>
+</aside>
+<!-- Modal Logout -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+
+      <div class="modal-header bg-[var(--verde-militar)] text-white">
+        <h5 class="modal-title">Cerrar sesión</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        ¿Seguro que deseas cerrar sesión?
+      </div>
+
+      <div class="modal-footer justify-center gap-2">
+
+        <button type="button"
+                class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+        <!-- Logout -->
+        <form th:action="@{/logout}" method="post">
+          <button type="submit"
+            class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600">
+            Sí, salir
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <!-- Tabla -->
+  <main class="p-6">
+    <div class="overflow-x-auto bg-white shadow rounded-lg p-4">
+      <table id="tablaSolicitudes" class="table-auto text-center text-sm">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Documento</th>
+            <th>Quyne</th>
+            <th>AFP</th>
+            <th>Prestación</th>
+            <th>Responsable</th>
+            <th>Fecha Radicación</th>
+            <th>Estado</th>
+            <th>Folios</th>
+            <th>Asignar</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+    </div>
+
+
+
+<!-- ── Botón toggle que abre/cierra la sección ─────────────────────────── -->
+<button id="btnToggleReasignar"
+  onclick="toggleSeccionReasignar()"
+  class="flex items-center gap-2 bg-[var(--beige)] text-[var(--verde-militar)]
+         px-4 py-2 rounded-lg hover:bg-[#c1b68e] transition font-semibold text-sm">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+       viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01"/>
+  </svg>
+  Reasignación
+  <svg id="iconoToggleReasignar"
+       class="h-4 w-4 transition-transform duration-200"
+       xmlns="http://www.w3.org/2000/svg" fill="none"
+       viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M19 9l-7 7-7-7"/>
+  </svg>
+</button>
+
+<!-- ── Sección expandible ──────────────────────────────────────────────── -->
+<div id="seccionReasignar" class="hidden mt-4">
+  <div class="bg-white shadow rounded-lg p-5">
+
+    <!-- Aviso -->
+    <div class="flex items-center gap-2 text-xs text-gray-500 mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-700 shrink-0"
+           fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20A10 10 0 0012 2z"/>
+      </svg>
+      Solo solicitudes <strong class="text-green-800 mx-1">activas</strong>
+      (sin proyección terminada). Busca por nombre o cédula para cargar resultados.
+    </div>
+
+    <!-- Buscador -->
+    <div class="flex gap-3 items-center mb-5">
+      <div class="relative flex-1 max-w-sm">
+        <input id="inputBuscarReasignar"
+          type="text"
+          placeholder="Nombre o cédula del titular..."
+          maxlength="50"
+          class="w-full border border-gray-300 rounded-lg px-3 py-2 pl-9 text-sm
+                 focus:outline-none focus:ring-2 focus:ring-[var(--verde-militar)]"/>
+        <svg class="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400 pointer-events-none"
+             xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
+      </div>
+
+      <button id="btnBuscarReasignar"
+        class="bg-[var(--verde-militar)] text-white px-4 py-2 rounded-lg text-sm
+               hover:bg-[#3b4219] transition flex items-center gap-2
+               disabled:opacity-40 disabled:cursor-not-allowed">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
+        Buscar
+      </button>
+
+      <span id="contadorReasignar" class="text-xs text-gray-400 ml-auto"></span>
+    </div>
+
+    <!-- Estado inicial — pide búsqueda -->
+    <div id="estadoInicialReasignar"
+         class="flex flex-col items-center justify-center py-10 text-gray-400 text-sm gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-300"
+           fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+          d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+      </svg>
+      Ingresa un nombre o cédula para buscar solicitudes.
+    </div>
+
+    <!-- Sin resultados -->
+    <p id="sinResultadosReasignar" class="hidden text-center text-gray-400 text-sm py-8">
+      No se encontraron solicitudes activas para ese criterio.
+    </p>
+
+    <!-- Tabla (oculta hasta primera búsqueda) -->
+    <div id="wrapperTablaReasignar" class="hidden overflow-x-auto">
+      <table class="table-auto text-center text-sm w-full">
+        <thead>
+          <tr class="bg-[var(--verde-militar)] text-white text-xs uppercase tracking-wide">
+            <th class="px-3 py-3 text-left">Persona</th>
+            <th class="px-3 py-3">Cédula</th>
+            <th class="px-3 py-3">Quyne</th>
+            <th class="px-3 py-3">Prestación</th>
+            <th class="px-3 py-3">Responsable actual</th>
+            <th class="px-3 py-3">Fecha Rad.</th>
+            <th class="px-3 py-3">Nuevo responsable</th>
+            <th class="px-3 py-3">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoTablaReasignar"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Toast ───────────────────────────────────────────────────────────── -->
+<div id="toastReasignar"
+     class="fixed bottom-6 right-6 z-50 hidden items-center gap-3
+            bg-white border-l-4 shadow-lg rounded-lg px-5 py-3 text-sm">
+  <span id="toastIcono" class="text-xl"></span>
+  <span id="toastMensaje" class="text-gray-700"></span>
+</div>
+    
+    
+  </main>
+  <aside id="panelNotificaciones"
+    class="fixed top-0 right-0 w-80 h-full bg-white shadow-lg transform translate-x-full transition-transform duration-300 border-l-4 border-[var(--verde-militar)]">
+    <div class="p-4 border-b flex justify-between items-center bg-[var(--verde-militar)] text-white">
+      <h3 class="text-lg font-semibold">Notificaciones</h3>
+      <button id="cerrarNotificaciones" class="text-[var(--beige)] hover:text-white text-xl">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-[var(--verde-militar)]">
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">📢 Nueva solicitud registrada</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">✅ Solicitud aprobada: #234</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">⚠️ Bono pendiente por revisión</div>
+    </div>
+  </aside>
+<script>
+(function () {
+
+  // ── Estado en memoria ─────────────────────────────────────────────────────
+  let _resultados = [];  // última búsqueda
+  let _usuarios   = [];  // cache de usuarios (carga una sola vez)
+  let _usuariosCargados = false;
+
+  const tbody      = document.getElementById("cuerpoTablaReasignar");
+  const wrapper    = document.getElementById("wrapperTablaReasignar");
+  const sinRes     = document.getElementById("sinResultadosReasignar");
+  const estadoIni  = document.getElementById("estadoInicialReasignar");
+  const contador   = document.getElementById("contadorReasignar");
+  const inputBusc  = document.getElementById("inputBuscarReasignar");
+  const btnBuscar  = document.getElementById("btnBuscarReasignar");
+
+  // ── Toggle sección ────────────────────────────────────────────────────────
+  window.toggleSeccionReasignar = function () {
+    const seccion = document.getElementById("seccionReasignar");
+    const icono   = document.getElementById("iconoToggleReasignar");
+    const abierto = !seccion.classList.contains("hidden");
+
+    seccion.classList.toggle("hidden", abierto);
+    icono.style.transform = abierto ? "rotate(0deg)" : "rotate(180deg)";
+
+    // Carga usuarios una sola vez al abrir
+    if (!abierto && !_usuariosCargados) cargarUsuarios();
+  };
+
+  // ── Carga usuarios (una sola vez) ─────────────────────────────────────────
+  async function cargarUsuarios() {
+    _usuarios = await fetchSeguro("/usuarios/listar")
+      .then(r => r.ok ? r.json() : []).catch(() => []);
+    _usuariosCargados = true;
+  }
+
+  // ── Búsqueda ──────────────────────────────────────────────────────────────
+  btnBuscar.addEventListener("click", ejecutarBusqueda);
+  inputBusc.addEventListener("keydown", e => {
+    if (e.key === "Enter") ejecutarBusqueda();
+  });
+
+  async function ejecutarBusqueda() {
+    const q = inputBusc.value.trim();
+    if (q.length < 2) {
+      mostrarToast("Ingresa al menos 2 caracteres para buscar.", "warn");
+      return;
+    }
+
+    btnBuscar.disabled    = true;
+    btnBuscar.innerHTML   = `<span class="animate-pulse">Buscando...</span>`;
+    estadoIni.classList.add("hidden");
+    sinRes.classList.add("hidden");
+    wrapper.classList.add("hidden");
+    contador.textContent  = "";
+
+    try {
+      _resultados = await fetchSeguro(
+        `/solicitudes/buscar-reasignar?q=${encodeURIComponent(q)}`
+      ).then(r => r.ok ? r.json() : []);
+
+      if (_resultados.length === 0) {
+        sinRes.classList.remove("hidden");
+      } else {
+        wrapper.classList.remove("hidden");
+        renderTabla(_resultados);
+      }
+    } catch (err) {
+      console.error(err);
+      mostrarToast("❌ Error de conexión al buscar.", "error");
+      estadoIni.classList.remove("hidden");
+    } finally {
+      btnBuscar.disabled   = false;
+      btnBuscar.innerHTML  = `
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
+        Buscar`;
+    }
+  }
+
+  // ── Render tabla ──────────────────────────────────────────────────────────
+  function renderTabla(lista) {
+    tbody.innerHTML = "";
+    contador.textContent = `${lista.length} resultado(s)`;
+
+    lista.forEach(sol => {
+      const fila = document.createElement("tr");
+      fila.dataset.id = sol.idSolicitud;
+      fila.classList.add("bg-white", "hover:bg-gray-50", "transition");
+
+      const responsableActual = sol.nombreResponsable
+        ? `<span class="font-medium text-gray-700">${sol.nombreResponsable}</span>`
+        : `<em class="text-gray-400 text-xs">Sin responsable</em>`;
+
+      const opcionesUsuarios = _usuarios.map(u => {
+        const uid  = u.id_Usuario ?? u.id ?? u.idUsuario;
+        const sel  = uid == sol.idResponsable ? "selected" : "";
+        const nome = `${u.nombre ?? ""} ${u.apellido ?? ""}`.trim();
+        return `<option value="${uid}" ${sel}>${nome}</option>`;
+      }).join("");
+
+      fila.innerHTML = `
+        <td class="px-3 py-2 text-left text-gray-800">${sol.nombrePersona ?? ""}</td>
+        <td class="px-3 py-2 text-xs text-gray-500 font-mono">${sol.numeroDocumento ?? ""}</td>
+        <td class="px-3 py-2 font-mono text-xs text-gray-600">${sol.quyne ?? ""}</td>
+        <td class="px-3 py-2 text-gray-700">${sol.nombrePrestacion ?? ""}</td>
+        <td class="px-3 py-2">${responsableActual}</td>
+        <td class="px-3 py-2 text-xs text-gray-500">${sol.fechaRadicacion ?? ""}</td>
+        <td class="px-3 py-2 min-w-[190px]">
+          <select class="selectReasignar w-full border border-gray-300 rounded-lg
+                         px-2 py-1 text-sm focus:outline-none
+                         focus:ring-2 focus:ring-[var(--verde-militar)]">
+            <option value="">Seleccionar...</option>
+            ${opcionesUsuarios}
+          </select>
+        </td>
+        <td class="px-3 py-2">
+          <button type="button"
+            class="btnReasignar bg-[var(--verde-militar)] text-white rounded-lg
+                   px-3 py-1.5 text-xs font-semibold hover:bg-[#3b4219]
+                   transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Reasignar
+          </button>
+        </td>
+      `;
+      tbody.appendChild(fila);
+    });
+
+    if (window.jQuery && $.fn.select2) {
+      $(".selectReasignar").select2({
+        width: "100%",
+        placeholder: "Seleccionar responsable...",
+        allowClear: true
+      });
+    }
+  }
+
+  // ── Delegación click — Reasignar ──────────────────────────────────────────
+  tbody.addEventListener("click", async e => {
+    const btn = e.target.closest(".btnReasignar");
+    if (!btn) return;
+
+    const fila        = btn.closest("tr");
+    const idSolicitud = fila?.dataset?.id;
+    const select      = fila.querySelector(".selectReasignar");
+    const idUsuario   = select?.value;
+
+    if (!idSolicitud) { mostrarToast("No se identificó la solicitud.", "error"); return; }
+    if (!idUsuario)   { mostrarToast("Selecciona un responsable antes de reasignar.", "warn"); return; }
+
+    const nombreNuevo = select.options[select.selectedIndex]?.text ?? idUsuario;
+    const quyne       = fila.querySelector("td:nth-child(3)")?.textContent?.trim();
+
+    if (!confirm(`¿Reasignar la solicitud ${quyne} a ${nombreNuevo}?`)) return;
+
+    btn.disabled    = true;
+    btn.textContent = "⏳";
+
+    try {
+      const res = await fetchSeguro(
+        `/reasignar/${encodeURIComponent(idSolicitud)}/${encodeURIComponent(idUsuario)}`,
+        { method: "PUT" }
+      );
+
+      if (res.ok) {
+        // Actualiza cache y re-renderiza
+        const idx = _resultados.findIndex(
+          s => String(s.idSolicitud) === String(idSolicitud)
+        );
+        if (idx !== -1) {
+          _resultados[idx].nombreResponsable = nombreNuevo;
+          _resultados[idx].idResponsable     = idUsuario;
+        }
+        mostrarToast(`✅ Reasignado a ${nombreNuevo} correctamente.`, "ok");
+        renderTabla(_resultados);
+
+      } else if (res.status === 409) {
+        mostrarToast("⛔ Esta solicitud ya está terminada y no puede reasignarse.", "error");
+        btn.disabled    = false;
+        btn.textContent = "Reasignar";
+      } else {
+        const txt = await res.text().catch(() => "");
+        mostrarToast("❌ Error: " + (txt || res.status), "error");
+        btn.disabled    = false;
+        btn.textContent = "Reasignar";
+      }
+    } catch (err) {
+      console.error(err);
+      mostrarToast("❌ Error de conexión.", "error");
+      btn.disabled    = false;
+      btn.textContent = "Reasignar";
+    }
+  });
+
+  // ── Toast ─────────────────────────────────────────────────────────────────
+  function mostrarToast(mensaje, tipo = "ok") {
+    const toast = document.getElementById("toastReasignar");
+    const icono = document.getElementById("toastIcono");
+    const texto = document.getElementById("toastMensaje");
+
+    const estilos = {
+      ok:    { icono: "✅", borde: "border-green-600"  },
+      warn:  { icono: "⚠️", borde: "border-yellow-500" },
+      error: { icono: "❌", borde: "border-red-500"    },
+    }[tipo] ?? { icono: "ℹ️", borde: "border-gray-400" };
+
+    toast.className = toast.className
+      .replace(/border-\w+-\d+/g, "").trim() + " " + estilos.borde;
+
+    icono.textContent = estilos.icono;
+    texto.textContent = mensaje;
+    toast.classList.remove("hidden");
+    toast.classList.add("flex");
+
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+      toast.classList.remove("flex");
+      toast.classList.add("hidden");
+    }, 3500);
+  }
+
+})();
+</script>
+<script th:src ="@{/js/notification.js}"></script>
+<script th:src ="@{/js/cookies.js}"></script>
+<script th:src ="@{/js/asignacionbonos.js}"></script>
+
+
+</body>
+</html>
+

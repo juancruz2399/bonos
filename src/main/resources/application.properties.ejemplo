@@ -1,0 +1,34 @@
+# PLANTILLA. Copiala como application.properties y completa los valores.
+# El archivo real esta en .gitignore: NO lo vuelvas a versionar.
+# La contrasena va en la variable de entorno DB_PASSWORD, nunca aqui.
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/bonos
+spring.datasource.username=postgres
+spring.datasource.password=${DB_PASSWORD}
+spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.hibernate.ddl-auto=update
+
+spring.jpa.show-sql=true
+
+
+spring.web.resources.static-locations[0]=file:src/main/resources/static/
+spring.web.resources.static-locations[1]=classpath:/static/
+
+
+spring.mvc.contentnegotiation.favor-parameter=true
+spring.mvc.contentnegotiation.media-types.pdf = application/pdf
+
+spring.servlet.multipart.max-file-size = 5MB
+spring.servlet.multipart.max-request-size = 5MB
+spring.main.allow-bean-definition-overriding=true
+
+arttls.enable=true
+spring.mail.default-encoding=UTF-8
+
+spring.mvc.hiddenmethod.filter.enabled=false
+server.servlet.session.cookie.http-only=true
+server.servlet.session.cookie.secure=true
+
+
+file.images-dir=uploads/images/
+file.pdfs-dir=uploads/pdfs/

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Requerimientos Documentales - Indicadores</title>
+
+
+<!-- jQuery + DataTables -->
+
+ <script src="https://cdn.tailwindcss.com"></script>
+ <script th:src ="@{/js/chart.js}"></script>
+<link
+  th:href="@{/css/bootstrap.min.css}"
+  rel="stylesheet">
+
+  <!-- jQuery -->
+  <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+
+<script th:src="@{/js/jquery-3.6.0.min.js}"></script>
+
+
+<link th:href="@{/css/select2.min.css}" rel="stylesheet" />
+<script th:src="@{/js/select2.min.js}"></script>
+       <!-- DataTables -->
+<link rel="stylesheet" th:href="@{/css/jquery.dataTables.min.css}">
+	<script th:src="@{/js/jquery.dataTables.min.js}"></script>
+<!-- Chart.js -->
+
+<style>
+  :root {
+    --verde-militar: #4b5320;
+    --beige: #d6cfb2;
+    --gris-suave: #f5f5f0;
+  }
+  body { background: var(--gris-suave); }
+  .card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    padding: 1.2rem;
+  }
+</style>
+</head>
+
+<body class="p-6">
+
+<header class="flex justify-between items-center p-6 bg-[var(--verde-militar)] text-white shadow-lg">
+
+  <!-- IZQUIERDA -->
+  <div class="flex items-center gap-3">
+
+    <!-- Botón sidebar -->
+    <button id="openSidebar"
+            class="p-2 rounded hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-8 w-8 text-[var(--beige)]"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 7h18M3 12h18M3 17h18" />
+      </svg>
+    </button>
+
+    <h1 class="text-2xl font-bold tracking-wide">
+      Panel de Bonos Pensionales
+    </h1>
+
+  </div>
+
+  <!-- DERECHA -->
+  <div class="flex gap-3 items-center">
+
+
+
+    <!-- Notificaciones -->
+    <button id="btnNotificaciones"
+      class="relative p-2 rounded-full hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-7 w-7"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-9.33-5M13 21h-2a2 2 0 002-2h0a2 2 0 002 2z" />
+      </svg>
+
+      <span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full px-1 font-bold">
+        3
+      </span>
+    </button>
+
+  </div>
+</header>
+<!-- Overlay -->
+<div id="sidebarOverlay"
+     class="fixed inset-0 bg-black/40 z-40 hidden"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+       class="fixed top-0 left-0 h-full w-72 bg-[var(--verde-militar)] text-white
+              transform -translate-x-full transition-transform duration-300
+              z-50 shadow-2xl flex flex-col">
+
+  <!-- Encabezado -->
+  <div class="flex items-center justify-between p-5 border-b border-white/20">
+    <h2 class="font-bold text-lg">Menú</h2>
+
+    <button id="closeSidebar"
+            class="text-xl hover:text-red-300">
+      ✕
+    </button>
+  </div>
+
+  <!-- Navegación -->
+  <nav class="flex-1 p-4 space-y-2">
+
+    <a th:href="@{/home}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      🏠 Dashboard
+    </a>
+
+    <a th:href="@{/boardperfil}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      👤 Perfil
+    </a>
+
+    <a th:href="@{/boardconfiguracion}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      ⚙️ Configuración
+    </a>
+
+    <hr class="border-white/20 my-3">
+
+    <!-- Usuario -->
+    <div class="px-4 py-2 text-sm opacity-80">
+      Sesión iniciada como:
+      <strong th:text="${usuario}"></strong>
+    </div>
+
+    <!-- Logout -->
+    <button
+      data-bs-toggle="modal"
+      data-bs-target="#logoutModal"
+      class="w-full text-left px-4 py-2 rounded bg-red-500 hover:bg-red-600 transition">
+      🚪 Cerrar sesión
+    </button>
+
+  </nav>
+</aside>
+<!-- Modal Logout -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+
+      <div class="modal-header bg-[var(--verde-militar)] text-white">
+        <h5 class="modal-title">Cerrar sesión</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        ¿Seguro que deseas cerrar sesión?
+      </div>
+
+      <div class="modal-footer justify-center gap-2">
+
+        <button type="button"
+                class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+        <!-- Logout -->
+        <form th:action="@{/logout}" method="post">
+          <button type="submit"
+            class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600">
+            Sí, salir
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ======================== CONTENEDOR DE GRAFICAS ======================== -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+  <!-- ENTREGADOS VS NO ENTREGADOS -->
+  <div class="card">
+    <h2 class="font-bold mb-3 text-[var(--verde-militar)]">Entregados vs No Entregados</h2>
+    <canvas id="grafEntregados"></canvas>
+  </div>
+
+  <!-- POR TIPO -->
+  <div class="card">
+    <h2 class="font-bold mb-3 text-[var(--verde-militar)]">Requerimientos por Tipo de Solicitud</h2>
+    <canvas id="grafTipo"></canvas>
+  </div>
+
+  <!-- LINEA TEMPORAL -->
+  <div class="card">
+    <h2 class="font-bold mb-3 text-[var(--verde-militar)]">Requerimientos por Fecha</h2>
+    <canvas id="grafFechas"></canvas>
+  </div>
+
+</div>
+
+<!-- ======================== TABLA ======================== -->
+<div class="card mt-8">
+  <h2 class="text-xl font-bold text-[var(--verde-militar)] mb-4">Listado de Requerimientos</h2>
+
+  <div class="table-responsive overflow-x-auto rounded-lg border border-gray-300 p-2 bg-white">
+    <table id="tablaRequerimientos" class="display nowrap stripe" style="width:100%">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Tipo Solicitud</th>
+                <th>Entregado</th>
+                <th>Fecha</th>
+                <th>Persona</th>
+                <th>Documento</th>
+               
+                <th>Observación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+</div>
+ <aside id="panelNotificaciones"
+    class="fixed top-0 right-0 w-80 h-full bg-white shadow-lg transform translate-x-full transition-transform duration-300 border-l-4 border-[var(--verde-militar)]">
+    <div class="p-4 border-b flex justify-between items-center bg-[var(--verde-militar)] text-white">
+      <h3 class="text-lg font-semibold">Notificaciones</h3>
+      <button id="cerrarNotificaciones" class="text-[var(--beige)] hover:text-white text-xl">✕</button>
+    </div>
+    <div class="p-4 space-y-3 text-[var(--verde-militar)]">
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">📢 Nueva solicitud registrada</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">✅ Solicitud aprobada: #234</div>
+      <div class="bg-[var(--beige)]/30 p-3 rounded-lg">⚠️ Bono pendiente por revisión</div>
+    </div>
+  </aside>
+
+<script th:src ="@{/js/notification.js}"></script>
+<script th:src ="@{/js/cookies.js}"></script>
+<script th:src ="@{/js/crudrequerimiento.js}"></script>
+
+
+</body>
+</html>

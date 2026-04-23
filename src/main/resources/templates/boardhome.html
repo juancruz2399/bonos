@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Bonos Pensionales - Panel</title>
+  <style>
+	  table input {
+	    width: 100%;
+	    border: none;
+	    padding: 4px;
+	    outline: none;
+	  }
+	
+	  table input:focus {
+	    background-color: #eef;
+	  }
+	
+	  table td {
+	    padding: 0 !important;
+	  }
+    :root {
+      --verde-militar: #4b5320;
+      --beige: #d6cfb2;
+      --gris-suave: #f5f5f0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: var(--gris-suave);
+      margin: 0;
+    }
+
+    header {
+      background-color: var(--verde-militar);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icono {
+      font-size: 1.5rem;
+    }
+
+    .notificaciones {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .notificaciones .contador {
+      position: absolute;
+      top: -5px;
+      right: -10px;
+      background: #e63946;
+      color: white;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      padding: 2px 6px;
+    }
+
+    main {
+      padding: 2rem;
+    }
+
+    .paneles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 500px;
+      transition: 0.3s;
+    }
+
+    .panel-header {
+      background: var(--verde-militar);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 10px 10px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .panel-body {
+      display: none;
+      padding: 15px;
+    }
+
+    .panel-body.active {
+      display: block;
+    }
+
+    .panel-body input, .panel-body select {
+      width: 100%;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      background-color: var(--verde-militar);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #39491b;
+    }
+
+    .resumen {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    table {
+      width: 100%;
+      background: white;
+      border-radius: 10px;
+      border-collapse: collapse;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--verde-militar);
+      color: white;
+    }
+/* 🎨 Paleta base */
+  :root {
+    --verde-militar: #4b5320;
+    --verde-oliva: #556b2f;
+    --gris-claro: #f8f9fa;
+    --gris-borde: #dee2e6;
+    --hover-fila: #f3f4ed;
+  }
+
+  /* === Contenedor responsivo de tablas === */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 0.5rem;
+  }
+
+  /* === Estilo general de todas las tablas === */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  table thead {
+    background-color: var(--verde-militar);
+    color: white;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  table thead th {
+    padding: 0.75rem;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  table tbody tr {
+    background-color: var(--gris-claro);
+    transition: background-color 0.2s ease;
+  }
+
+  table tbody tr:nth-child(even) {
+    background-color: #f1f3f1;
+  }
+
+  table tbody tr:hover {
+    background-color: var(--hover-fila);
+  }
+
+  table td {
+    padding: 0.5rem;
+    vertical-align: middle;
+    text-align: center;
+    border-top: 1px solid var(--gris-borde);
+    white-space: nowrap;
+  }
+
+  /* === Inputs y selects dentro de tablas === */
+  table input[type="text"],
+  table input[type="number"],
+  table input[type="date"],
+  table select {
+    width: 100%;
+    border: 1px solid var(--gris-borde);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+  }
+
+  table input:focus,
+  table select:focus {
+    border-color: var(--verde-oliva);
+    box-shadow: 0 0 4px var(--verde-oliva);
+    outline: none;
+  }
+
+  /* === Botones dentro de tablas === */
+  table button {
+    font-size: 0.85rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  /* === Responsivo: pantallas medianas === */
+  @media (max-width: 992px) {
+    table {
+      font-size: 0.8rem;
+    }
+    table th, table td {
+      padding: 0.4rem;
+    }
+  }
+
+  /* === Responsivo: pantallas pequeñas (móvil) === */
+  @media (max-width: 768px) {
+    .table-responsive {
+      padding: 0.25rem;
+      border-radius: 8px;
+    }
+    table {
+      min-width: 900px; /* permite scroll horizontal sin romper */
+    }
+  }
+
+  /* === Celdas inválidas (validación) === */
+  .celda-invalida {
+    border: 2px solid #dc3545 !important;
+    background-color: #fff0f0 !important;
+  }
+  .toast-notificacion {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background-color: white;
+  border-left: 5px solid var(--verde-militar);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: #333;
+  animation: aparecer 0.3s ease;
+  z-index: 9999;
+}
+
+.toast-notificacion.success { border-color: #28a745; }
+.toast-notificacion.error { border-color: #dc3545; }
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sugerencias li:hover {
+  background-color: #e9ecef;
+  cursor: pointer;
+}
+.vista-btn { transition: all 0.15s ease; }
+.vista-btn.activa,
+.vista-btn.bg-white { background: white; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+
+.flujo-nodo { position: relative; }
+  </style>
+ <script src="https://cdn.tailwindcss.com"></script>
+ 
+  <script th:src ="@{/js/chart.js}"></script>
+ <link
+  th:href="@{/css/bootstrap.min.css}"
+  rel="stylesheet">
+
+  <!-- jQuery -->
+  <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+
+<script th:src="@{/js/jquery-3.6.0.min.js}"></script>
+<!-- Select2 -->
+<link th:href="@{/css/select2.min.css}" rel="stylesheet" />
+<script th:src="@{/js/select2.min.js}"></script>
+       <!-- DataTables -->
+	<link rel="stylesheet" th:href="@{/css/jquery.dataTables.min.css}">
+	<script th:src="@{/js/jquery.dataTables.min.js}"></script>
+
+
+</head>
+<body class="bg-[#f4f5f0] min-h-screen font-sans">
+
+  <!-- Header -->
+<header class="flex justify-between items-center p-6 bg-[var(--verde-militar)] text-white shadow-lg">
+
+  <!-- IZQUIERDA -->
+  <div class="flex items-center gap-3">
+
+    <!-- Botón sidebar -->
+    <button id="openSidebar"
+            class="p-2 rounded hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-8 w-8 text-[var(--beige)]"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M3 7h18M3 12h18M3 17h18" />
+      </svg>
+    </button>
+
+    <h1 class="text-2xl font-bold tracking-wide">
+      Panel de Bonos Pensionales
+    </h1>
+
+  </div>
+
+  <!-- DERECHA -->
+  <div class="flex gap-3 items-center">
+	<button id="btnRegistroRadicados"
+      class="flex items-center gap-2 bg-[var(--beige)] text-[var(--verde-militar)] px-4 py-2 rounded-lg hover:bg-[#c1b68e] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-5 w-5"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4" />
+      </svg>
+      Radicados
+    </button>
+    <button id="btnNuevaSolicitud"
+      class="flex items-center gap-2 bg-[var(--beige)] text-[var(--verde-militar)] px-4 py-2 rounded-lg hover:bg-[#c1b68e] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-5 w-5"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4" />
+      </svg>
+      Nuevo quyne
+    </button>
+
+    <button id="btnNuevaPersona"
+      class="flex items-center gap-2 bg-[var(--beige)] text-[var(--verde-militar)] px-4 py-2 rounded-lg hover:bg-[#c1b68e] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-5 w-5"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4" />
+      </svg>
+      Nueva persona
+    </button>
+
+    <!-- Notificaciones -->
+    <button id="btnNotificaciones"
+      class="relative p-2 rounded-full hover:bg-[#4f5e4b] transition">
+      <svg xmlns="http://www.w3.org/2000/svg"
+           class="h-7 w-7"
+           fill="none"
+           viewBox="0 0 24 24"
+           stroke="currentColor">
+        <path stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-9.33-5M13 21h-2a2 2 0 002-2h0a2 2 0 002 2z" />
+      </svg>
+
+      <span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full px-1 font-bold">
+        3
+      </span>
+    </button>
+    
+    
+
+  </div>
+</header>
+<!-- Overlay -->
+<div id="sidebarOverlay"
+     class="fixed inset-0 bg-black/40 z-40 hidden"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+       class="fixed top-0 left-0 h-full w-72 bg-[var(--verde-militar)] text-white
+              transform -translate-x-full transition-transform duration-300
+              z-50 shadow-2xl flex flex-col">
+
+  <!-- Encabezado -->
+  <div class="flex items-center justify-between p-5 border-b border-white/20">
+    <h2 class="font-bold text-lg">Menú</h2>
+
+    <button id="closeSidebar"
+            class="text-xl hover:text-red-300">
+      ✕
+    </button>
+  </div>
+
+  <!-- Navegación -->
+  <nav class="flex-1 p-4 space-y-2">
+
+    <a th:href="@{/home}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      🏠 Dashboard
+    </a>
+
+    <a th:href="@{/boardperfil}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      👤 Perfil
+    </a>
+
+    <a th:href="@{/boardconfiguracion}"
+       class="block px-4 py-2 rounded hover:bg-[#4f5e4b]">
+      ⚙️ Configuración
+    </a>
+
+    <hr class="border-white/20 my-3">
+
+    <!-- Usuario -->
+    <div class="px-4 py-2 text-sm opacity-80">
+      Sesión iniciada como:
+      <strong th:text="${usuario}"></strong>
+    </div>
+
+    <!-- Logout -->
+    <button
+      data-bs-toggle="modal"
+      data-bs-target="#logoutModal"
+      class="w-full text-left px-4 py-2 rounded bg-red-500 hover:bg-red-600 transition">
+      🚪 Cerrar sesión
+    </button>
+
+  </nav>
+</aside>
+<!-- Modal Logout -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow">
+
+      <div class="modal-header bg-[var(--verde-militar)] text-white">
+        <h5 class="modal-title">Cerrar sesión</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        ¿Seguro que deseas cerrar sesión?
+      </div>
+
+      <div class="modal-footer justify-center gap-2">
+
+        <button type="button"
+                class="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                data-bs-dismiss="modal">
+          Cancelar
+        </button>
+
+        <!-- Logout -->
+        <form th:action="@{/logout}" method="post">
+          <button type="submit"
+            class="px-4 py-2 rounded bg-red-500 text-white hover:bg-red-600">
+            Sí, salir
+          </button>
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+  <main class="p-6 space-y-8">
+<div>
+
+
+  <div id="formRadicados" class="hidden mt-4">
+    <form id="buscarForm" class="flex gap-2 items-end">
+      <div>
+        <label>Fecha inicio</label>
+        <input type="date" id="fechaInicio" name="inicio" class="border rounded px-2 py-1">
+      </div>
+      <div>
+        <label>Fecha fin</label>
+        <input type="date" id="fechaFin" name="fin" class="border rounded px-2 py-1">
+      </div>
+      <button type="submit" class="bg-green-700 text-white px-4 py-2 rounded">Buscar</button>
+      <button type="button" id="btnExcel" class="bg-blue-700 text-white px-4 py-2 rounded">Excel</button>
+    </form>
+
+    <table id="tablaRadicados" class="min-w-full mt-4 border">
+      <thead>
+        <tr>
+          <th>Quyne</th>
+          <th>Fecha Radicación</th>
+          <th>Fecha Recibido</th>
+          <th>Asunto</th>
+          <th>Estado</th>
+          <th>Usuario</th>
+          <th>Responsable</th>
+          <th>Prestación</th>
+          <th>Folios</th>
+          <th>Nuevo</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+    <!-- Formulario desplegable -->
+    <div id="formNuevaSolicitud" class="hidden bg-white rounded-xl p-6 shadow-lg border-l-4 border-[var(--verde-militar)]">
+      <h2 class="text-lg font-semibold mb-4 text-[var(--verde-militar)] flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[var(--verde-oliva)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h11M9 21V3m4 18l7-7-7-7" />
+        </svg>
+        Registrar nuevo quyne
+      </h2>
+      <form th:action="@{/nuevasolicitud}" method="post"  class="container-fluid">
+        <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}" />
+        <div class="row">
+      <div class="col-md-12">
+        <div class="table-responsive rounded shadow-sm bg-white p-2">
+          <table class="table table-hover align-middle text-center" id="tablaNuevaSolicitud">
+            <thead style="background-color:#4b5320; color:white;">
+              <tr>
+                <th>Tipo de solicitud</th>
+                <th>Quyne</th>
+                <th>Fecha radicado</th>
+                <th>Fecha de recibido</th>
+                <th>Remitente</th>
+                <th>Documento</th>
+                <th>Prestacion</th>
+                <th>Asunto</th>
+                <th>Responsable reparto</th>
+                <th>Nuevo</th>
+                <th>Folios</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="filaSolicitud" style="display:none">
+				  <td>
+				  <select class="form-control celda select-tipo">
+				    <option value="">Seleccione tipo solicitud</option>
+				    <option th:value="'PQRSD'" th:text="'PQRSD'"></option>
+					<option th:value="'RADICADO ELECTRONICO'" th:text="'RADICADO ELECTRONICO'"></option>
+					<option th:value="'RADICADO PERSONAL'" th:text="'RADICADO PERSONAL'"></option>
+				  
+				  </select>
+				</td>
+                
+
+
+                <td><input type="text" class="form-control celda" placeholder="Ej. S-2232349" required /></td>
+                <td><input type="date" class="form-control celda"  required /></td>
+                <td><input type="date" class="form-control celda" required /></td>
+                <td>
+					  <div class="position-relative">
+					    <input type="text" class="form-control remitente-input"
+					           placeholder="Buscar remitente..." autocomplete="off">
+					    <ul class="list-group position-absolute w-100 sugerencias-remitente shadow-sm"
+					        style="z-index: 1000; display:none;"></ul>
+					    <input type="hidden" class="remitente-id">
+					    <button type="button"
+					            class="btn btn-outline-secondary btn-sm btn-crear-remitente mt-1"
+					            style="display:none; font-size:0.75rem;">
+					      ➕ Crear "<span class="nombre-preview"></span>"
+					    </button>
+					  </div>
+					</td>
+				
+				<td>
+				  <div class="position-relative">
+				    <input type="text" class="form-control documento-input" placeholder="Buscar documento..." autocomplete="off">
+				    <ul class="list-group position-absolute w-100 sugerencias shadow-sm" style="z-index: 1000; display:none;"></ul>
+				    <input type="hidden" class="persona-id">
+				  </div>
+				</td>
+				
+				<td>
+				  <select class="form-control celda select-prestacion">
+				    <option value="">Seleccione prestación</option>
+				    <option th:each="prestacion : ${prestaciones}" th:value="${prestacion.id_Prestacion}" th:text="${prestacion.Nombre}"></option>
+				  </select>
+				</td>
+                <td><input type="text" class="form-control celda" placeholder="Ej. certificados" required /></td>
+                <td>
+				  <select class="form-control celda select-responsable">
+				    <option value="">Seleccione responsable</option>
+				    <option th:each="user : ${usuarios}" th:value="${user.id_Usuario}" th:text="${user.Nombre}+' '+${user.Apellido}"></option>
+				  </select>
+				</td>
+				<td>
+					<input type = "checkbox" class = "form-check-input">
+				</td>
+				<td> <input type="number" class="form-control celda"  required /></td>
+                <td>
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('tr').remove()">🗑️</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="text-end mt-3">
+            <button type="button" class="btn btn-outline-success me-2" onclick="agregarFilaSolicitud()">➕ Añadir fila</button>
+            <button type="button" class="btn btn-success" onclick="guardarSolicitud()">💾 Guardar todo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+    </div>
+	
+	<!-- Formulario desplegable -->
+    <div id="formNuevaPersona" class="hidden bg-white rounded-xl p-6 shadow-lg border-l-4 border-[#4b5320]">
+  <h2 class="text-lg font-semibold mb-4 text-[#4b5320] flex items-center gap-2">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#556b2f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h11M9 21V3m4 18l7-7-7-7" />
+    </svg>
+    Registrar nueva persona
+  </h2>
+
+  <form th:action="@{/nuevapersona}" method="post" id="formPersona" class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="table-responsive rounded shadow-sm bg-white p-2">
+          <table class="table table-hover align-middle text-center" id="tablaNuevaPersona">
+            <thead style="background-color:#4b5320; color:white;">
+              <tr>
+                <th>Primer nombre *</th>
+                <th>Segundo nombre</th>
+                <th>Primer apellido *</th>
+                <th>Segundo apellido</th>
+                <th>Tipo documento *</th>
+                <th>N° documento *</th>
+                <th>Género</th>
+                <th>Afp</th>
+                <th>Eps</th>
+                <th>Municipio</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="filaTemplate" style="display:none">
+                <td><input type="text" class="form-control celda" placeholder="Ej. Jhon" required /></td>
+                <td><input type="text" class="form-control celda" placeholder="Ej. Carlos" /></td>
+                <td><input type="text" class="form-control celda" placeholder="Ej. Barragán" required /></td>
+                <td><input type="text" class="form-control celda" placeholder="Ej. Pérez" /></td>
+                <td>
+                  <select class="form-control celda" required>
+                    <option value="">Seleccione</option>
+                    <option value="CC">Cédula</option>
+                    <option value="PP">Pasaporte</option>
+                    <option value="TI">Tarjeta Identidad</option>
+                  </select>
+                </td>
+                <td><input type="number" class="form-control celda" placeholder="Ej. 123456789" required /></td>
+                <td>
+                  <select class="form-control celda">
+                    <option value="">Seleccione</option>
+                    <option value="M">Masculino</option>
+                    <option value="F">Femenino</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="form-control celda">
+                    <option value="">Seleccione AFP</option>
+                    <option th:each="afp : ${afps}" th:value="${afp.id_Afp}" th:text="${afp.Nombre}"></option>
+                  </select>
+                </td>
+                <td>
+                  <select class="form-control celda">
+                    <option value="">Seleccione EPS</option>
+                    <option th:each="eps : ${epsList}" th:value="${eps.id_Eps}" th:text="${eps.Nombre}"></option>
+                  </select>
+                </td>
+                <td>
+                  <select class="form-control celda">
+                    <option value="">Seleccione Municipio</option>
+                    <option th:each="mun : ${municipios}" th:value="${mun.id_Municipio}" th:text="${mun.Nombre}"></option>
+                  </select>
+                </td>
+                <td>
+                  <button type="button" class="btn btn-outline-danger btn-sm" onclick="this.closest('tr').remove()">🗑️</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="text-end mt-3">
+            <button type="button" class="btn btn-outline-success me-2" onclick="agregarFilaPersona()">➕ Añadir fila</button>
+            <button type="button" class="btn btn-success" onclick="guardarPersona()">💾 Guardar todo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<button id="btnDevoluciones"
+  class="flex items-center gap-2 bg-red-200 text-red-800 px-4 py-2 rounded-lg hover:bg-red-300 transition">
+  ⚠ Devoluciones
+</button>
+
+<div id="contenedorDevoluciones" class="hidden mt-4">
+  <h3 class="text-lg font-bold text-red-700 mb-2">Solicitudes Devueltas</h3>
+
+  <table class="w-full border">
+    <thead class="bg-red-100">
+      <tr>
+        <th>Quyne</th>
+        <th>Fecha</th>
+        <th>Prestación</th>
+        <th>Estado</th>
+        <th>Reasignar</th>
+      </tr>
+    </thead>
+    <tbody id="tbodyDevoluciones"></tbody>
+  </table>
+</div>
+
+<!-- ── BUSCADOR POR CÉDULA ─────────────────────────────────────── -->
+<div class="mb-6">
+  <div class="flex gap-2 items-center">
+    <div class="relative flex-1 max-w-xs">
+      <input
+        id="inputCedula"
+        type="text"
+        inputmode="numeric"
+        placeholder="Buscar por cédula..."
+        maxlength="12"
+        class="w-full border border-gray-300 rounded-lg px-4 py-2 pr-10 text-sm
+               focus:outline-none focus:ring-2 focus:ring-green-700 transition"
+      />
+      <svg class="absolute right-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none"
+           xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+      </svg>
+    </div>
+
+    <button
+      id="btnBuscarCedula"
+      class="bg-green-800 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700
+             transition flex items-center gap-2 disabled:opacity-50">
+      Buscar
+    </button>
+
+    <!-- Toggle de vista (aparece tras búsqueda) -->
+    <div id="toggleVista" class="hidden flex gap-1 ml-2 bg-gray-100 rounded-lg p-1">
+      <button id="btnVistaTL"
+        onclick="setVista('timeline')"
+        class="vista-btn activa px-3 py-1 text-xs rounded-md transition">
+        📋 Timeline
+      </button>
+      <button id="btnVistaFlujo"
+        onclick="setVista('flujo')"
+        class="vista-btn px-3 py-1 text-xs rounded-md transition">
+        🔀 Flujo
+      </button>
+    </div>
+  </div>
+
+  <!-- Info de la persona encontrada -->
+  <div id="infoPersona" class="hidden mt-3 px-4 py-2 bg-green-50 border border-green-200
+                                rounded-lg text-sm text-green-900 flex items-center gap-2">
+    <svg class="h-4 w-4 text-green-700" xmlns="http://www.w3.org/2000/svg"
+         fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M5.121 17.804A4 4 0 018 17h8a4 4 0 012.879 1.804M15 11a3 3 0 11-6 0
+           3 3 0 016 0zM12 2a10 10 0 100 20A10 10 0 0012 2z"/>
+    </svg>
+    <span id="infoPersonaTexto"></span>
+  </div>
+</div>
+
+<!-- ── RESULTADOS ────────────────────────────────────────────────── -->
+<div id="resultadoCedula" class="mt-2"></div>
+
+    <!-- Tarjetas resumen -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white shadow-lg rounded-lg p-5 flex items-center gap-4 border-l-4 border-[var(--verde-oliva)]">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-[var(--verde-militar)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M3 3v18h18M7 10h10M7 14h6" />
+        </svg>
+        <div>
+		  <a th:href="@{/solicitudes}">
+          <p class="text-gray-600">Solicitudes sin asignar</p>
+          <p class="text-3xl font-bold text-[var(--verde-militar)]" th:text="${totalSolicitudes}">245</p>
+          </a>
+        </div>
+      </div>
+      <div class="bg-white shadow-lg rounded-lg p-5 flex items-center gap-4 border-l-4 border-[var(--verde-oliva)]">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M13 16h-1v-4h-1m1-4h.01M12 20h9" />
+        </svg>
+        <div>
+		  <a th:href="@{/requerimientosobp}">
+          <p class="text-gray-600">Requerimientos OBP</p>
+          <p class="text-3xl font-bold text-[var(--verde-militar)]" th:text="${totalSolicitudes}">245</p>
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-white shadow-lg rounded-lg p-5 flex items-center gap-4 border-l-4 border-yellow-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+		  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+		    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+		</svg>
+
+        <div>
+			<a th:href="@{/boardestudio}">
+          <p class="text-gray-600">En Proceso</p>
+          <p class="text-3xl font-bold text-yellow-600" th:text="${solicitudesProceso}">56</p>
+			</a>
+        </div>
+      </div>
+
+      <div class="bg-white shadow-lg rounded-lg p-5 flex items-center gap-4 border-l-4 border-green-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M5 13l4 4L19 7" />
+        </svg>
+        <div>
+			<a th:href="@{/boardcontabilidad}">
+          <p class="text-gray-600">Terminadas</p>
+          <p class="text-3xl font-bold text-green-600" th:text="${solicitudesAprobadas}"></p>
+			</a>
+        </div>
+      </div>
+      <div class="bg-white shadow-lg rounded-lg p-5 flex items-center gap-4 border-l-4 border-green-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+		  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+		    d="M3 12h3v7H3v-7zm6-4h3v11H9V8zm6 2h3v9h-3v-9zm6-6v15h-3V4z" />
+		</svg>
+
+        
+        <div>
+			<a th:href="@{/boardindicadores}">
+          <p class="text-gray-600">Indicadores</p>
+          <p class="text-3xl font-bold text-green-600" th:text="${solicitudesAprobadas}"></p>
+			</a>
+        </div>
+    
+      </div>
+      <div class="bg-white shadow-lg rounded-lg p-5 flex items-center gap-4 border-l-4 border-green-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+		  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+		    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+		  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+		    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+		</svg>
+
+
+
+        
+        <div>
+			<a th:href="@{/boardconfiguracion}">
+          <p class="text-gray-600">Configuracion</p>
+          <p class="text-3xl font-bold text-green-600" th:text="${solicitudesAprobadas}"></p>
+			</a>
+        </div>
+    
+      </div>
+    </div>
+
+    <!-- Gráfica -->
+    <!-- CONTENEDOR PRINCIPAL -->
+<div class="bg-white shadow-lg rounded-xl p-6 space-y-5">
+
+  <!-- HEADER -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <h3 class="text-lg font-semibold text-[var(--verde-militar)] flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[var(--verde-oliva)]"
+           fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M12 18h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      Solicitudes nuevas
+    </h3>
+  </div>
+
+  <!-- CONTROLES -->
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+
+    <!-- FECHA INICIO -->
+    <div>
+      <label class="text-sm font-medium text-gray-600">Desde</label>
+      <input type="date" id="fechaInicio"
+             class="w-full rounded-lg border-gray-300 focus:ring-[var(--verde-oliva)]">
+    </div>
+
+    <!-- FECHA FIN -->
+    <div>
+      <label class="text-sm font-medium text-gray-600">Hasta</label>
+      <input type="date" id="fechaFin"
+             class="w-full rounded-lg border-gray-300 focus:ring-[var(--verde-oliva)]">
+    </div>
+
+    <!-- AGRUPACIÓN -->
+    <div>
+      <label class="text-sm font-medium text-gray-600">Agrupar por</label>
+      <select id="tipoAgrupacion"
+              class="w-full rounded-lg border-gray-300 focus:ring-[var(--verde-oliva)]">
+        <option value="MES">Mes</option>
+        <option value="SEMANA">Semana</option>
+      </select>
+    </div>
+
+    <!-- TIPO GRÁFICA -->
+    <div>
+      <label class="text-sm font-medium text-gray-600">Tipo de gráfica</label>
+      <select id="tipoGrafica"
+              class="w-full rounded-lg border-gray-300 focus:ring-[var(--verde-oliva)]">
+        <option value="bar">Barras</option>
+        <option value="line">Línea</option>
+        <option value="pie">Torta</option>
+      </select>
+    </div>
+
+    <!-- BOTÓN -->
+    <div>
+      <button id="btnFiltrar"
+              class="w-full bg-[var(--verde-militar)] text-white rounded-lg py-2
+                     hover:bg-[var(--verde-oliva)] transition font-semibold">
+        Filtrar
+      </button>
+    </div>
+
+  </div>
+
+  <!-- GRÁFICA -->
+  <div class="mt-6">
+    <canvas id="chartSolicitudes" height="110"></canvas>
+  </div>
+<!-- MODAL DETALLE SOLICITUDES -->
+<div class="modal fade" id="modalDetalleSolicitudes" tabindex="-1"
+     aria-labelledby="modalDetalleSolicitudesLabel" aria-hidden="true">
+
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+
+    <div class="modal-content rounded-xl shadow">
+
+      <!-- HEADER -->
+      <div class="modal-header bg-[var(--verde-militar)] text-white">
+        <h5 class="modal-title" id="modalDetalleSolicitudesLabel">
+          Detalle de solicitudes nuevas
+        </h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <!-- BODY -->
+      <div class="modal-body">
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+              <tr>
+                <th>Cedula</th>
+                <th>Persona</th>
+                <th>Fecha radicación</th>
+                <th>Quyne</th>
+              </tr>
+            </thead>
+
+            <!-- 👇 ESTE ES EL ID QUE USA EL JS -->
+            <tbody id="detalleSolicitudesBody">
+              <!-- JS inyecta filas aquí -->
+            </tbody>
+
+          </table>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary"
+                data-bs-dismiss="modal">
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div>
+
+
+    <!-- Tabla -->
+    <div class="bg-white shadow-lg rounded-lg p-6">
+      <h3 class="text-lg font-semibold mb-3 text-[var(--verde-militar)]">Solicitudes Recientes</h3>
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-[var(--verde-oliva)] text-white">
+          <tr>
+            <th class="p-2">Solicitante</th>
+            <th class="p-2">Estado</th>
+            <th class="p-2">Fecha</th>
+            <th class="p-2">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="solicitud : ${solicitudes}" class="border-b hover:bg-gray-50">
+            <td class="p-2" th:text="${solicitud.nombre}">María López</td>
+            <td class="p-2" th:text="${solicitud.documento}">1021456789</td>
+            <td class="p-2" th:text="${solicitud.estado}">En revisión</td>
+            <td class="p-2" th:text="${#temporals.format(solicitud.fecha,'dd/MM/yyyy')}">05/11/2025</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Panel de notificaciones -->
+<!-- Panel de notificaciones -->
+<aside id="panelNotificaciones"
+  class="fixed top-0 right-0 w-80 h-full bg-white shadow-lg transform translate-x-full transition-transform duration-300 border-l-4 border-[var(--verde-militar)]">
+
+  <div class="p-4 border-b flex justify-between items-center bg-[var(--verde-militar)] text-white">
+    <h3 class="text-lg font-semibold">Notificaciones</h3>
+    <button id="cerrarNotificaciones"
+      class="text-[var(--beige)] hover:text-white text-xl">✕</button>
+  </div>
+
+  <!-- ✅ CONTENEDOR DINÁMICO -->
+  <div id="contenedorAlertas"
+       class="p-4 space-y-3 overflow-y-auto h-[90%]">
+  </div>
+
+</aside>
+<script th:src ="@{/js/notification.js}"></script>
+<script th:src ="@{/js/cookies.js}"></script>
+
+
+
+
+<script th:src="@{/js/xlsx.full.min.js}"></script>
+<script th:src ="@{/js/graficainicio.js}"></script>
+<script th:src ="@{/js/generarexcelhome.js}"></script>
+
+<script th:src ="@{/js/buscarquynes.js}"></script>
+<script th:src ="@{/js/alertasbonos.js}"></script>
+
+<script th:src ="@{/js/crearpersonaquyne.js}"></script>
+
+<script>
+// ── Estado en memoria ────────────────────────────────────────────────────────
+const _busqueda = {
+  datos: null,       // último array de HistorialDTO
+  cedula: null,      // última cédula buscada
+  persona: null,     // nombre de la persona (si viene en datos)
+  vista: "timeline"  // "timeline" | "flujo"
+};
+
+// ── Botón buscar ─────────────────────────────────────────────────────────────
+document.getElementById("btnBuscarCedula").addEventListener("click", () => {
+  const cedula = document.getElementById("inputCedula").value.trim();
+  if (!cedula) return;
+  buscarPorCedula(cedula);
+});
+
+document.getElementById("inputCedula").addEventListener("keydown", e => {
+  if (e.key === "Enter") document.getElementById("btnBuscarCedula").click();
+});
+
+// ── Búsqueda principal ───────────────────────────────────────────────────────
+function buscarPorCedula(cedula) {
+  const cont  = document.getElementById("resultadoCedula");
+  const btn   = document.getElementById("btnBuscarCedula");
+
+  cont.innerHTML = `<p class="text-gray-400 animate-pulse text-sm">Buscando historial...</p>`;
+  btn.disabled   = true;
+
+  fetchSeguro(`/timeline/cedula/${cedula}`)
+    .then(res => res.json())
+    .then(data => {
+      btn.disabled = false;
+
+      if (!Array.isArray(data) || data.length === 0) {
+        cont.innerHTML = `
+          <div class="flex items-center gap-2 text-yellow-700 bg-yellow-50
+                      border border-yellow-200 rounded-lg px-4 py-3 text-sm mt-2">
+            ⚠️ No se encontraron registros para la cédula <strong>${cedula}</strong>.
+          </div>`;
+        document.getElementById("toggleVista").classList.add("hidden");
+        document.getElementById("infoPersona").classList.add("hidden");
+        return;
+      }
+
+      // Guardar en memoria
+      _busqueda.datos  = data;
+      _busqueda.cedula = cedula;
+
+      // Mostrar nombre de persona si viene en algún evento
+      const primerConResponsable = data.find(d => d.responsable && d.responsable !== "N/A");
+      document.getElementById("infoPersonaTexto").textContent =
+        `Historial de cédula ${cedula}${primerConResponsable
+          ? " · " + data.length + " eventos encontrados"
+          : ""}`;
+      document.getElementById("infoPersona").classList.remove("hidden");
+      document.getElementById("toggleVista").classList.remove("hidden");
+
+      renderVista();
+    })
+    .catch(err => {
+      btn.disabled = false;
+      console.error(err);
+      cont.innerHTML = `<p class="text-red-500 text-sm mt-2">Error al consultar el historial.</p>`;
+    });
+}
+
+// ── Toggle de vista ──────────────────────────────────────────────────────────
+function setVista(vista) {
+  _busqueda.vista = vista;
+
+  document.querySelectorAll(".vista-btn").forEach(b => {
+    b.classList.remove("activa", "bg-white", "shadow", "text-green-800", "font-semibold");
+    b.classList.add("text-gray-500");
+  });
+
+  const btnActivo = vista === "timeline"
+    ? document.getElementById("btnVistaTL")
+    : document.getElementById("btnVistaFlujo");
+
+  btnActivo.classList.add("bg-white", "shadow", "text-green-800", "font-semibold");
+  btnActivo.classList.remove("text-gray-500");
+
+  renderVista();
+}
+
+// Estilo inicial del toggle
+setVista("timeline");
+
+function renderVista() {
+  if (!_busqueda.datos) return;
+  _busqueda.vista === "timeline"
+    ? renderTimeline(_busqueda.datos)
+    : renderFlujo(_busqueda.datos);
+}
+
+// ── VISTA 1: Timeline (igual a tu cargarHistorial pero con datos en memoria) ─
+function renderTimeline(data) {
+  const cont = document.getElementById("resultadoCedula");
+  cont.innerHTML = "";
+
+  const grupos = data.reduce((acc, ev) => {
+    const fecha = ev.fecha.split("T")[0];
+    if (!acc[fecha]) acc[fecha] = [];
+    acc[fecha].push(ev);
+    return acc;
+  }, {});
+
+  Object.keys(grupos).sort().forEach(fecha => {
+    const itemsHTML = grupos[fecha].map((ev, i) => {
+      const itemId = `ced_${fecha}_${i}`.replace(/\W/g, "_");
+      const cumpleColor = ev.cumple ? "bg-green-100 border-green-300" : "bg-red-50 border-red-200";
+      const badge = ev.cumple
+        ? `<span class="text-xs bg-green-200 text-green-800 px-2 py-0.5 rounded-full">✔ OK</span>`
+        : `<span class="text-xs bg-red-200 text-red-800 px-2 py-0.5 rounded-full">✖ Pendiente</span>`;
+
+      return `
+        <div class="mb-3">
+          <div onclick="toggleItem('${itemId}')"
+               class="p-3 ${cumpleColor} border rounded-lg shadow-sm cursor-pointer
+                      hover:brightness-95 transition flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${badge}
+              <p class="text-sm"><strong>${ev.tipo}</strong>${ev.radicado ? ` · ${ev.radicado}` : ''} — ${ev.nombre}</p>
+            </div>
+            <span class="text-gray-400 text-lg font-bold shrink-0">+</span>
+          </div>
+          <div id="${itemId}" class="hidden p-3 mt-1 bg-white border rounded-lg shadow text-sm space-y-1">
+            <p><strong>Tipo:</strong> ${ev.tipo}</p>
+            <p><strong>Nombre:</strong> ${ev.nombre}</p>
+            <p><strong>Descripción:</strong> ${ev.descripcion ?? "Sin descripción"}</p>
+            <p><strong>Responsable:</strong> ${ev.responsable ?? "No registrado"}</p>
+            ${ev.fecha ? `<p><strong>Fecha:</strong> ${ev.fecha.replace("T"," ")}</p>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+
+    cont.insertAdjacentHTML("beforeend", `
+      <div class="mb-6">
+        <h3 class="text-base font-bold flex items-center gap-2 mb-2" style="color:#4B5320;">
+          <span class="w-3 h-3 bg-green-700 rounded-full inline-block"></span>
+          ${fecha}
+          ${grupos[fecha][0].radicado
+            ? `<span class="text-sm font-normal text-gray-500">· Radicado: ${grupos[fecha][0].radicado}</span>`
+            : ""}
+        </h3>
+        <div class="ml-6 border-l-2 border-green-200 pl-4">${itemsHTML}</div>
+      </div>`);
+  });
+}
+
+// ── VISTA 2: Diagrama de flujo ───────────────────────────────────────────────
+function renderFlujo(data) {
+  const cont = document.getElementById("resultadoCedula");
+
+  // Colores por tipo de evento
+  const colores = {
+    "Solicitud inicial":                  { bg: "#d1fae5", border: "#059669", text: "#065f46" },
+    "Recibido en oficina":                { bg: "#dbeafe", border: "#2563eb", text: "#1e3a8a" },
+    "Registrado en archivo":              { bg: "#ede9fe", border: "#7c3aed", text: "#4c1d95" },
+    "Asignación a profesional":           { bg: "#fef3c7", border: "#d97706", text: "#78350f" },
+    "Verificación":                       { bg: "#e0f2fe", border: "#0284c7", text: "#0c4a6e" },
+    "Verificación terminada":             { bg: "#dcfce7", border: "#16a34a", text: "#14532d" },
+    "Objeción":                           { bg: "#fee2e2", border: "#dc2626", text: "#7f1d1d" },
+    "Objeción resuelta":                  { bg: "#fce7f3", border: "#db2777", text: "#831843" },
+    "Requerimiento documental":           { bg: "#ffedd5", border: "#ea580c", text: "#7c2d12" },
+    "Requerimiento documental entregado": { bg: "#f0fdf4", border: "#22c55e", text: "#14532d" },
+    "Quyne":                              { bg: "#f3f4f6", border: "#6b7280", text: "#111827" },
+    "Cetil añadido":                      { bg: "#fdf4ff", border: "#a855f7", text: "#581c87" },
+    "Respuesta creada":                   { bg: "#ecfdf5", border: "#10b981", text: "#064e3b" },
+  };
+
+  const nodos = data.map((ev, i) => {
+    const c = colores[ev.tipo] || { bg: "#f9fafb", border: "#9ca3af", text: "#374151" };
+    return `
+      <div class="flujo-nodo relative flex flex-col items-center" style="min-width:160px; max-width:180px;">
+
+        <!-- Conector superior -->
+        ${i > 0 ? `<div class="w-0.5 h-6 bg-gray-300"></div>` : ""}
+
+        <!-- Nodo -->
+        <div
+          onclick="toggleFlujoDetalle('flujo_${i}')"
+          style="background:${c.bg}; border-color:${c.border}; color:${c.text};"
+          class="border-2 rounded-xl px-3 py-2 text-center cursor-pointer shadow-sm
+                 hover:shadow-md transition w-full select-none">
+          <p class="text-xs font-bold leading-tight">${ev.tipo}</p>
+          <p class="text-xs text-gray-500 mt-0.5 truncate" title="${ev.nombre}">${ev.nombre}</p>
+          <p class="text-xs mt-1 font-mono" style="color:${c.border}">
+            ${ev.fecha ? ev.fecha.split("T")[0] : ""}
+          </p>
+        </div>
+
+        <!-- Detalle expandible -->
+        <div id="flujo_${i}"
+             class="hidden absolute z-10 top-full mt-2 left-1/2 -translate-x-1/2
+                    w-64 bg-white border rounded-xl shadow-lg p-3 text-xs text-left space-y-1"
+             style="border-color:${c.border}">
+          <p class="font-semibold" style="color:${c.text}">${ev.tipo}</p>
+          <p><strong>Nombre:</strong> ${ev.nombre}</p>
+          <p><strong>Radicado:</strong> ${ev.radicado || 'N/A'}</p>
+          <p><strong>Descripción:</strong> ${ev.descripcion ?? 'Sin descripción'}</p>
+          <p><strong>Responsable:</strong> ${ev.responsable ?? 'N/A'}</p>
+          <p><strong>Estado:</strong> ${ev.cumple ? '✔ Cumple' : '✖ Pendiente'}</p>
+          <button onclick="event.stopPropagation();
+                           document.getElementById('flujo_${i}').classList.add('hidden')"
+                  class="mt-1 text-gray-400 hover:text-gray-600 text-xs">✖ Cerrar</button>
+        </div>
+
+      </div>`;
+  }).join(`
+    <!-- flecha -->
+    <div class="flex flex-col items-center shrink-0">
+      <div class="w-0.5 h-4 bg-gray-300"></div>
+      <svg class="w-3 h-3 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M10 14l-5-5h10l-5 5z"/>
+      </svg>
+    </div>`);
+
+  cont.innerHTML = `
+    <div class="overflow-x-auto pb-4">
+      <div class="flex flex-col items-center gap-0 py-4 relative"
+           style="min-width: 220px;">
+        ${nodos}
+      </div>
+    </div>
+    <p class="text-xs text-gray-400 text-center mt-1">
+      Haz clic en cada nodo para ver el detalle · ${data.length} eventos
+    </p>`;
+}
+
+function toggleFlujoDetalle(id) {
+  // Cierra otros abiertos primero
+  document.querySelectorAll("[id^='flujo_']").forEach(el => {
+    if (el.id !== id) el.classList.add("hidden");
+  });
+  document.getElementById(id)?.classList.toggle("hidden");
+}
+	
+</script>
+
+</body>
+</html>
+
+
